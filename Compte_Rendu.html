@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compte Rendu - Projet Web</title>
+    <link rel="stylesheet" href="./pdf-style.css">
+</head>
+
+<body>
+
+    <h1>Compte Rendu – Application Web de Gestion de Notes Personnelles</h1>
+
+    <div class="header-info">
+        <p><strong>Nom de l'étudiant :</strong> Ranim Barkallah </p>
+        <p><strong>Classe :</strong> CPI2</p>
+        <p><strong>Année :</strong> 2025/2026</p>
+    </div>
+
+    <hr>
+
+    <h2>1. Introduction</h2>
+    <p>Ce projet consiste en la réalisation d'une application web full-stack permettant à un utilisateur de gérer ses
+        notes personnelles. L'objectif principal était de mettre en pratique les concepts de développement backend avec
+        <strong>Laravel</strong> (création d'une API REST) et de développement frontend avec <strong>React</strong>
+        (interface dynamique), tout en gérant l'authentification sécurisée des utilisateurs via <strong>Laravel
+            Sanctum</strong>. L'application propose des fonctionnalités complètes de type CRUD (Création, Lecture, Mise
+        à jour, Suppression) pour les notes, avec un design responsive conçu à l'aide de <strong>Tailwind CSS</strong>.
+    </p>
+
+    <h2>2. Architecture Technique</h2>
+    <p>L'application repose sur une architecture client-serveur séparée :</p>
+    <ul>
+        <li><strong>Backend (Laravel) :</strong> Fonctionne comme une API REST. Il interagit avec la base de données
+            (SQLite/MySQL) via l'ORM Eloquent. Il expose des endpoints sécurisés pour l'authentification et la gestion
+            des notes.</li>
+        <li><strong>Frontend (React) :</strong> Interface utilisateur Single Page Application (SPA). Il consomme l'API
+            via Axios pour envoyer et récupérer les données, sans rechargement de page.</li>
+        <li><strong>Communication :</strong> Les deux parties communiquent exclusivement au format JSON.
+            L'authentification est gérée par des tokens (Bearer Token) transmis dans les headers HTTP de chaque requête
+            nécessitant une autorisation.</li>
+    </ul>
+
+    <p><em>Justification des choix :</em></p>
+    <ul>
+        <li>La séparation frontend/backend permet une meilleure évolutivité.</li>
+        <li>React et ses hooks (<code>useState</code>, <code>useEffect</code>, <code>useContext</code>) offrent une
+            excellente réactivité de l'interface.</li>
+        <li>Laravel permet un développement rapide et robuste de l'API avec des outils intégrés comme Sanctum et
+            Eloquent.</li>
+    </ul>
+
+    <h2>3. Captures Commentées</h2>
+
+    <div class="image-container" style="text-align: center; margin-bottom: 2rem;">
+        <img src="1.png" alt="Capture de la page de connexion / inscription"
+            style="max-width: 90%; height: auto; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+        <p style="font-style: italic; color: #6b7280; margin-top: 0.5rem; font-size: 0.9rem;">Figure 1 : Page de
+            connexion / inscription</p>
+    </div>
+
+    <div class="image-container" style="text-align: center; margin-bottom: 2rem;">
+        <img src="2.png" alt="Capture de la liste des notes avec filtres"
+            style="max-width: 90%; height: auto; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+        <p style="font-style: italic; color: #6b7280; margin-top: 0.5rem; font-size: 0.9rem;">Figure 2 :modification des
+            notes
+
+    </div>
+
+    <div class="image-container" style="text-align: center; margin-bottom: 2rem;">
+        <img src="3.png" alt="Capture du formulaire d'ajout / modification"
+            style="max-width: 90%; height: auto; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+        <p style="font-style: italic; color: #6b7280; margin-top: 0.5rem; font-size: 0.9rem;">Figure 3: Liste des notes
+            avec filtres</p>
+    </div>
+
+    <div class="image-container" style="text-align: center; margin-bottom: 2rem;">
+        <img src="Capture d’écran 2026-05-06 212648.png" alt="Capture de la boîte de confirmation de suppression"
+            style="max-width: 90%; height: auto; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+        <p style="font-style: italic; color: #6b7280; margin-top: 0.5rem; font-size: 0.9rem;">Figure 4 :recherche des
+            notes
+
+    </div>
+
+    <h2>4. Extraits de Code Pertinents</h2>
+
+    <h3>Laravel : <code>NoteController@store</code></h3>
+    <pre><code class="language-php">public function store(Request $request)
+{
+    $validated = $request->validate([
+        'title' => 'required|string|max:100',
+        'content' => 'nullable|string',
+        'priority' => 'required|in:Basse,Moyenne,Haute',
+    ]);
+
+    $note = $request->user()->notes()->create($validated);
+    return response()->json($note, 201);
+}</code></pre>
+
+    <h3>React : Utilisation d'Axios pour l'ajout</h3>
+    <pre><code class="language-javascript">const handleAddNote = async (data) => {
+  try {
+    await api.post('/notes', data);
+    toast.success('Note créée avec succès');
+    setIsFormOpen(false);
+    fetchNotes(); // Rechargement de la liste
+  } catch (error) {
+    toast.error('Erreur lors de la création');
+  }
+};</code></pre>
+
+    <h3>React : Configuration Axios avec Token</h3>
+    <pre><code class="language-javascript">api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});</code></pre>
+
+    <h2>5. Difficultés Rencontrées et Solutions</h2>
+    <ul>
+        <li><strong>Gestion du Token et Sécurité :</strong> Maintenir l'état de l'utilisateur à travers les
+            rechargements de page a été géré en stockant le token dans le <code>localStorage</code> et en créant un
+            contexte global (<code>AuthContext</code>).</li>
+        <li><strong>Problèmes de CORS :</strong> La communication entre le port de React (5173) et celui de Laravel
+            (8000) entraînait des blocages. La configuration des règles CORS dans Laravel (via
+            <code>config/cors.php</code> ou <code>bootstrap/app.php</code>) a permis d'autoriser les requêtes.
+        </li>
+        <li><strong>Mise à jour de l'interface :</strong> Après une opération de suppression ou d'ajout, l'interface
+            devait se mettre à jour sans rafraîchissement. La solution a été de rappeler la fonction
+            <code>fetchNotes()</code> pour synchroniser l'état local avec la base de données.
+        </li>
+    </ul>
+
+    <h2>6. Tests Manuels</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Action</th>
+                <th>Données / Contexte</th>
+                <th>Résultat Attendu</th>
+                <th>Résultat Obtenu</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Connexion</td>
+                <td>Email + MDP corrects</td>
+                <td>Redirection vers /notes, Token stocké</td>
+                <td>✅ Succès</td>
+            </tr>
+            <tr>
+                <td>Connexion</td>
+                <td>MDP erroné</td>
+                <td>Affichage d'un message d'erreur</td>
+                <td>✅ Succès</td>
+            </tr>
+            <tr>
+                <td>Ajout de Note</td>
+                <td>Titre vide</td>
+                <td>Le formulaire bloque la soumission</td>
+                <td>✅ Succès</td>
+            </tr>
+            <tr>
+                <td>Ajout de Note</td>
+                <td>Titre + Priorité</td>
+                <td>Note ajoutée, apparition dans la liste</td>
+                <td>✅ Succès</td>
+            </tr>
+            <tr>
+                <td>Suppression</td>
+                <td>Clic sur "Supprimer"</td>
+                <td>La note disparait de la liste</td>
+                <td>✅ Succès</td>
+            </tr>
+            <tr>
+                <td>Filtrage</td>
+                <td>Sélection "Haute"</td>
+                <td>Seules les notes "Haute" s'affichent</td>
+                <td>✅ Succès</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>7. Bilan et Évolutions</h2>
+    <p>Ce projet a été très formateur. Il m'a permis de comprendre concrètement le cycle de vie d'une requête HTTP, la
+        gestion des états globaux en React et la sécurisation d'une API avec Laravel Sanctum. L'application remplit tous
+        les critères du cahier des charges, y compris le bonus (filtrage par priorité et recherche).</p>
+
+    <p><strong>Pistes d'amélioration futures :</strong></p>
+    <ol>
+        <li>Ajouter un système d'étiquettes (tags) multiples par note pour une meilleure organisation.</li>
+        <li>Permettre le partage d'une note en mode "lecture seule" via un lien public.</li>
+        <li>Implémenter le drag-and-drop pour réorganiser manuellement les notes.</li>
+    </ol>
+
+</body>
+
+</html>
